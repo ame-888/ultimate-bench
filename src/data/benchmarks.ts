@@ -543,6 +543,8 @@ export const benchmarks = {
         { name: 'Claude 3 Opus', scores: { worm: 0, koala: 0, crow: 0, octopus: 0 } }
     ],
     chessModels: [
+        // The supplied sixth value is Hydra: 0. Hydra is Locked, so its reserved zero is not a publishable model result.
+        { name: 'GPT-6 Sol (High)', scores: { mouse: 66, spider: 60, wolf: 15, hawk: 0, python: 0 } },
         { name: 'Muse Spark 1.1', scores: { mouse: 0, spider: 0, wolf: 0, hawk: 0, python: 0 } },
         { name: 'Gemini 3.6 Flash (without code execution)', scores: { mouse: 65, spider: 34, wolf: 22, hawk: 0, python: 0 } },
         { name: 'Gemini 3.7 Flash (without code execution)', scores: { mouse: 84, spider: 65, wolf: 41, hawk: 0, python: 0 } },

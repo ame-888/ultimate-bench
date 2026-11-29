@@ -139,7 +139,23 @@ test('Gemini 3.7 Flash without code execution publishes finalized results and qu
  assert.equal(chessRow.canonical.coverage,'5/5 active levels');assert.equal(chessRow.canonical.rankEligible,true);
  const overall=built.rows.find(row=>row.name===name);assert.ok(overall);
  assert.equal(overall.scores.visual,650/63);assert.equal(overall.scores['data-retrieval'],106/63);assert.equal(overall.scores.chess,378/63);
- assert.equal(overall.score,6);assert.equal(overall.rank,4);
+ assert.equal(overall.score,6);assert.equal(overall.rank,5);
+});
+test('GPT-6 Sol (High) Chess results complete all arenas and qualify for Overall',()=>{
+ const name='GPT-6 Sol (High)';
+ const chessRecord=benchmarks.chessModels.find(row=>row.name===name);assert.ok(chessRecord);
+ assert.deepEqual(chessRecord.scores,{mouse:66,spider:60,wolf:15,hawk:0,python:0});
+ assert.equal(Object.hasOwn(chessRecord.scores,'hydra'),false);
+ const chessResult=calculateArenaScore(ARENAS.chess,chessRecord.scores);
+ assert.equal(chessResult.numerator,246);assert.equal(chessResult.denominator,63);assert.equal(chessResult.score,246/63);
+ assert.equal(formatAggregateScore(chessResult.score),'3.90');assert.equal(chessResult.coverage,'5/5 active levels');
+ assert.equal(chessResult.completeCoverage,true);assert.equal(chessResult.rankEligible,true);
+ const built=buildLeaderboard(benchmarks),chessRow=built.arenaRows.chess.find(row=>row.name===name),overall=built.rows.find(row=>row.name===name);
+ assert.equal(chessRow?.rank,6);assert.equal(chessRow?.score,246/63);
+ assert.ok(overall);
+ assert.equal(overall.scores.visual,911/63);assert.equal(overall.scores['data-retrieval'],221/63);assert.equal(overall.scores.chess,246/63);
+ assert.ok(Math.abs(overall.score-1378/189)<1e-12);
+ assert.equal(formatAggregateScore(overall.score),'7.29');assert.equal(overall.rank,3);
 });
 test('GPT-6.2 Sol (high) activates Visual Bench Level 6 and leads Visual Bench',()=>{
  const name='GPT-6.2 Sol (high)';
