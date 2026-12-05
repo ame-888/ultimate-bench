@@ -19,6 +19,8 @@ const articleJsonLd = {
     '@type': 'Article',
     headline: article.title,
     description: article.description,
+    articleSection: article.category,
+    keywords: article.tags.join(', '),
     datePublished: article.date,
     author: { '@type': 'Person', name: 'Ame-888', url: new URL('/about/', Astro.site).href },
     publisher: { '@type': 'Organization', name: 'Ultimate Bench', url: new URL('/', Astro.site).href },
@@ -32,11 +34,24 @@ const breadcrumbJsonLd = {
         { '@type': 'ListItem', position: 2, name: article.title, item: canonicalUrl },
     ],
 };
+
+const tagSet = new Set<string>(article.tags);
+const relatedArticles = articles
+    .filter((candidate) => candidate.slug !== article.slug)
+    .map((candidate) => {
+        const sameCategory = candidate.category === article.category ? 3 : 0;
+        const sharedTags = candidate.tags.filter((tag) => tagSet.has(tag)).length;
+        return { candidate, score: sameCategory + sharedTags };
+    })
+    .sort((a, b) => b.score - a.score || b.candidate.date.localeCompare(a.candidate.date) || a.candidate.slug.localeCompare(b.candidate.slug))
+    .slice(0, 3)
+    .map(({ candidate }) => candidate);
 ---
 
 <Layout title={`${article.title} | Ultimate Bench`} description={article.description} ogType="article">
     <Fragment slot="head">
         <meta property="article:published_time" content={`${article.date}T00:00:00Z`} />
+        <meta property="article:section" content={article.category} />
         <script is:inline type="application/ld+json" set:html={JSON.stringify(articleJsonLd).replaceAll('<', '\\u003c')} />
         <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd).replaceAll('<', '\\u003c')} />
     </Fragment>
@@ -50,7 +65,9 @@ const breadcrumbJsonLd = {
         </nav>
         <article>
             <header>
-                <p class="eyebrow">Benchmark field note</p>
+                <div class="header-kicker">
+                    <a class="category-link" href={`/blog?category=${encodeURIComponent(article.category)}`}>{article.category}</a>
+                </div>
                 <h1>{article.title}</h1>
                 <p class="dek">{article.description}</p>
                 <div class="byline">
@@ -58,6 +75,9 @@ const breadcrumbJsonLd = {
                     <time datetime={article.date}>{published}</time>
                     <span>{article.readingTime}</span>
                 </div>
+                <ul class="tag-row" aria-label="Article topics">
+                    {article.tags.map((tag) => <li>{tag}</li>)}
+                </ul>
             </header>
             <div class="article-body">
                 {article.sections.map((section) => (
@@ -71,6 +91,21 @@ const breadcrumbJsonLd = {
                 </aside>
             </div>
         </article>
+
+        <section class="related-section" aria-labelledby="related-articles-title">
+            <h2 id="related-articles-title">Related articles</h2>
+            <div class="related-grid">
+                {relatedArticles.map((related) => (
+                    <article class="related-card">
+                        <p class="related-category">{related.category}</p>
+                        <h3><a href={`/blog/${related.slug}`}>{related.title}</a></h3>
+                        <p class="related-desc">{related.description}</p>
+                        <span class="related-meta">{related.readingTime}</span>
+                    </article>
+                ))}
+            </div>
+            <p class="back-link"><a href="/blog">Browse all articles <span aria-hidden="true">→</span></a></p>
+        </section>
     </main>
 </Layout>
 
@@ -101,13 +136,27 @@ header {
     border-bottom: 1px solid var(--line);
 }
 
-.eyebrow {
-    margin: 0 0 0.55rem;
+.header-kicker {
+    margin-bottom: 0.7rem;
+}
+
+.category-link {
+    display: inline-block;
+    padding: 0.22rem 0.65rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--panel);
     color: var(--link);
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
+    text-decoration: none;
+}
+
+.category-link:hover {
+    border-color: var(--link);
+    text-decoration: underline;
 }
 
 h1 {
@@ -130,6 +179,24 @@ h1 {
     margin-top: 1.15rem;
     color: var(--subtle);
     font-size: 0.82rem;
+}
+
+.tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tag-row li {
+    padding: 0.16rem 0.55rem;
+    border: 1px solid var(--line-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.74rem;
 }
 
 .article-body {
@@ -166,6 +233,86 @@ aside {
 
 aside strong {
     color: var(--text);
+}
+
+.related-section {
+    margin-top: 3.25rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+}
+
+.related-section > h2 {
+    margin: 0 0 1.15rem;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.related-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.15rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+}
+
+.related-category {
+    margin: 0 0 0.4rem;
+    color: var(--link);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.related-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1rem;
+    line-height: 1.35;
+}
+
+.related-card h3 a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.related-card h3 a:hover {
+    color: var(--link);
+    text-decoration: underline;
+}
+
+.related-desc {
+    margin: 0 0 0.75rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    flex-grow: 1;
+}
+
+.related-meta {
+    color: var(--subtle);
+    font-size: 0.76rem;
+}
+
+.back-link {
+    margin: 1.25rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+@media (max-width: 780px) {
+    .related-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 640px) {
