@@ -1,22 +1,8 @@
-import type { Article } from './articleTypes';
-import { architectureArticles } from './articles/architecture';
-import { economicsArticles } from './articles/economics';
-import { engineeringArticles } from './articles/engineering';
-import { evaluationArticles } from './articles/evaluation';
-import { gamesArticles } from './articles/games';
-import { governanceArticles } from './articles/governance';
-import { hardwareArticles } from './articles/hardware';
-import { retrievalArticles } from './articles/retrieval';
-import { statisticsArticles } from './articles/statistics';
-import { visionArticles } from './articles/vision';
-
-const coreArticles: readonly Article[] = [
+export const articles = [
     {
         slug: 'how-to-read-ai-benchmark',
         title: 'How to read an AI benchmark without overreading it',
         description: 'A practical guide to comparing scores, checking scope, and deciding whether a leaderboard result matters for your own work.',
-        category: 'Evaluation & Benchmarks',
-        tags: ['benchmark literacy', 'methodology', 'scoring', 'evaluation'],
         date: '2026-07-27',
         readingTime: '6 min read',
         sections: [
@@ -30,8 +16,6 @@ const coreArticles: readonly Article[] = [
         slug: 'cost-adjusted-ai-scores',
         title: 'Why cost-adjusted AI scores need a visible formula',
         description: 'Cost and capability answer different questions. Here is how to combine them without hiding the trade-off.',
-        category: 'Model Economics & Pricing',
-        tags: ['model pricing', 'cost efficiency', 'token economics', 'benchmarks'],
         date: '2026-07-27',
         readingTime: '5 min read',
         sections: [
@@ -44,8 +28,6 @@ const coreArticles: readonly Article[] = [
         slug: 'build-a-small-model-evaluation',
         title: 'Build a small model evaluation you can actually maintain',
         description: 'A six-step process for turning real examples into a repeatable comparison instead of an impressive one-off demo.',
-        category: 'Evaluation & Benchmarks',
-        tags: ['private evals', 'rubrics', 'testing', 'workflows'],
         date: '2026-07-27',
         readingTime: '7 min read',
         sections: [
@@ -57,18 +39,4 @@ const coreArticles: readonly Article[] = [
             { heading: '6. Make reruns inexpensive', paragraphs: ['Store cases, expected results, scoring notes, configuration, and raw outputs in a versioned location. Add a short changelog when the dataset or rubric changes so new results are not mistaken for a direct continuation of an older test.', 'A modest evaluation that can be rerun after a model release is more valuable than an elaborate comparison that nobody can reproduce six months later.'] },
         ],
     },
-];
-
-export const articles: readonly Article[] = [
-    ...evaluationArticles,
-    ...visionArticles,
-    ...retrievalArticles,
-    ...gamesArticles,
-    ...economicsArticles,
-    ...architectureArticles,
-    ...hardwareArticles,
-    ...engineeringArticles,
-    ...statisticsArticles,
-    ...governanceArticles,
-    ...coreArticles,
-].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+] as const;
